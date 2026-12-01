@@ -48,30 +48,56 @@ from typing import List, Union
 from matplotlib.figure import Figure
 from pandas.core.frame import DataFrame
 
+import matplotlib
+matplotlib.use("Agg")
+from pathlib import Path
+ruta = Path(__file__).parent / "data" / "histograms_wine.pickle"
+
 
 def create_histograms(df: DataFrame, features: List[str]) -> Figure:
-    # Write here your code
-    pass
+    # Representamos 6 características en 2 filas y 3 columnas
+    fig, axes = plt.subplots(nrows=2, ncols=3)
+    
+    # Dibujar un histograma por cada característica
+    # axes.flatten() convierte la matriz de 2 × 3 en un array unidimensional con los 6 ejes
+    for feature, ax in zip(features, axes.flatten()):
+        sns.histplot(data=df, x=feature, hue="target", ax=ax)
+        ax.set_title(feature)
+    # Ajustar el diseño
+    fig.tight_layout()
+    
+    # Devolver la figura completa
+    return fig
 
 
 def save_img_pickle(fig: Figure, filename: str) -> None:
-    # Write here your code
-    pass
+    # Abrir archivo con wb(write binary)
+    with open(filename, mode="wb") as archivo:
+        # pickle.dump(objeto que queremos guardar, el archivo donde queremos almacenarlo)
+        pickle.dump(fig, archivo)
 
 
 def load_and_display_figure(filename: str) -> Figure:
-    # Write here your code
-    pass
+    # Recuperar la figura que hemos guardado con rb (read binary)
+    # Abrir el archivo
+    with open(filename, mode="rb") as archivo:
+        # Recuperar la figura
+        objeto = pickle.load(archivo)
+    # Mostrar la figura
+    plt.show()
+    # Devolver la figura
+    return objeto
+    
 
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     wine = load_wine()
-#     df_wine = pd.DataFrame(data=wine.data, columns=wine.feature_names)
-#     df_wine["target"] = pd.Categorical.from_codes(wine.target, wine.target_names)
+if __name__ == "__main__":
+    wine = load_wine()
+    df_wine = pd.DataFrame(data=wine.data, columns=wine.feature_names)
+    df_wine["target"] = pd.Categorical.from_codes(wine.target, wine.target_names)
 
-#     fig_histograms = create_histograms(df_wine, df_wine.columns[:6])
-#     is_saved = save_img_pickle(fig_histograms, "data/histograms_wine.pickle")
-#     print("Figure saved:", is_saved)
-#     fig_loaded = load_and_display_figure("data/histograms_wine.pickle")
-#     plt.show()
+    fig_histograms = create_histograms(df_wine, df_wine.columns[:6])
+    is_saved =is_saved = save_img_pickle(fig_histograms, "python-b2-tema2-20251-aula2-AngelaCalzado/2f/data/histograms_wine.pickle")
+    print("Figure saved:", is_saved)
+    fig_loaded = load_and_display_figure("data/histograms_wine.pickle")
+    plt.show()
