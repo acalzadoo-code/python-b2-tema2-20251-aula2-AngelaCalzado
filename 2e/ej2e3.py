@@ -47,31 +47,49 @@ from sklearn.datasets import load_iris
 def data_processing(
     data, feature_names, target=None, target_names=None, target_feature_name="species"
 ):
-    # Write here your code
-    pass
+    # Crear el df con los valores de data y asignar el nombre correspondiente a cada columna
+    df = pd.DataFrame(data, columns=feature_names)
+    
+    # Incorporar las etiquetas de clase
+    # Comprobamos que ambos parámetros existen y no son None
+    if target is not None and target_names is not None:
+      # Utilizamos los valores de target como índices de target_names 
+      # y asignamos los nombres obtenidos a la nueva columna
+      df[target_feature_name] = target_names[target]
+      
+    # Devolver el df
+    return df
 
 
 def pairplot_graphic( df: pd.DataFrame, columns: Optional[List[str]] = None, 
                      **viz_params: Dict[str, str]) -> sns.PairGrid:
-    # Write here your code
-    pass
+    # columns es opcional, si vale None queremos visualizar todas las columnas que corresponden al gráfico
+    # si contiene una lista queremos visualizar únicamente esas columnas
+    if columns is not None:
+      df_seleccionado = df[columns + [viz_params["hue"]]]
+    else:
+      df_seleccionado = df
+      
+    # Construir el pairplot
+    # **viz_params permite recibir un número variable de argumentos con nombre y pasárselos a otra función
+    return sns.pairplot(df_seleccionado, **viz_params)
 
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     iris = load_iris()
-#     df_iris = data_processing(
-#         iris.data, iris.feature_names, iris.target, iris.target_names
-#     )
+if __name__ == "__main__":
+    iris = load_iris()
+    df_iris = data_processing(
+        iris.data, iris.feature_names, iris.target, iris.target_names
+    )
 
-#     viz_params = {
-#         "hue": "species",
-#         "diag_kind": "kde",
-#         "kind": "scatter",
-#         "palette": "husl",
-#         "corner": True,
-#     }
-#     columns_to_visualize = None
-#     plot = pairplot_graphic(df_iris, columns=columns_to_visualize, **viz_params)
-#     plt.show()
+    viz_params = {
+        "hue": "species",
+        "diag_kind": "kde",
+        "kind": "scatter",
+        "palette": "husl",
+        "corner": True,
+    }
+    columns_to_visualize = None
+    plot = pairplot_graphic(df_iris, columns=columns_to_visualize, **viz_params)
+    plt.show()
 
